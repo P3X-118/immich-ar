@@ -1,17 +1,11 @@
-<!--
-SPDX-FileCopyrightText: 2023 MASH project contributors
-
-SPDX-License-Identifier: AGPL-3.0-or-later
--->
-
 # Immich Ansible role
 
 This is an [Ansible](https://www.ansible.com/) role which installs [Immich](https://immich.app) to run as a [Docker](https://www.docker.com/) container wrapped in a systemd service.
 
 This role *implicitly* depends on:
 
-- [`com.devture.ansible.role.playbook_help`](https://github.com/devture/com.devture.ansible.role.playbook_help)
-- [`com.devture.ansible.role.systemd_docker_base`](https://github.com/devture/com.devture.ansible.role.systemd_docker_base)
+- [`playbook_help-ar`](https://github.com/P3X-118/playbook_help-ar)
+- [`systemd_docker_base-ar`](https://github.com/P3X-118/systemd_docker_base-ar)
 
 Check [defaults/main.yml](defaults/main.yml) for the full list of supported options.
 

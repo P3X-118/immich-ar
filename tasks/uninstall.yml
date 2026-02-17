@@ -1,10 +1,3 @@
-# SPDX-FileCopyrightText: 2023 MASH project contributors
-# SPDX-FileCopyrightText: 2023 - 2025 Slavi Pantaleev
-# SPDX-FileCopyrightText: 2025 Suguru Hirahara
-# SPDX-FileCopyrightText: 2025 IUCCA
-#
-# SPDX-License-Identifier: AGPL-3.0-or-later
-
 ---
 
 - name: Uninstall Immich server if Immich server disabled or Immich disabled as a whole
@@ -12,7 +5,7 @@
   block:
     - name: Check existence of Immich server systemd service
       ansible.builtin.stat:
-        path: "{{ devture_systemd_docker_base_systemd_path }}/{{ immich_server_identifier }}.service"
+        path: "{{ sysd_docker_service_path }}/{{ immich_server_identifier }}.service"
       register: immich_server_service_stat
 
     - name: Uninstall Immich server when Immich server systemd service exists
@@ -27,7 +20,7 @@
 
         - name: Ensure Immich server systemd service does not exist
           ansible.builtin.file:
-            path: "{{ devture_systemd_docker_base_systemd_path }}/{{ immich_server_identifier }}.service"
+            path: "{{ sysd_docker_service_path }}/{{ immich_server_identifier }}.service"
             state: absent
 
         - name: Ensure Immich server base directory doesn't exist
@@ -40,7 +33,7 @@
   block:
     - name: Check existence of Immich machine-learning systemd service
       ansible.builtin.stat:
-        path: "{{ devture_systemd_docker_base_systemd_path }}/{{ immich_machine_learning_identifier }}.service"
+        path: "{{ sysd_docker_service_path }}/{{ immich_machine_learning_identifier }}.service"
       register: immich_machine_learning_service_stat
 
     - name: Uninstall Immich machine-learning when Immich machine-learning systemd service exists
@@ -55,7 +48,7 @@
 
         - name: Ensure Immich machine-learning systemd service does not exist
           ansible.builtin.file:
-            path: "{{ devture_systemd_docker_base_systemd_path }}/{{ immich_machine_learning_identifier }}.service"
+            path: "{{ sysd_docker_service_path }}/{{ immich_machine_learning_identifier }}.service"
             state: absent
 
         - name: Ensure Immich machine-learning base directory doesn't exist

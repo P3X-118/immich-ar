@@ -1,10 +1,3 @@
-# SPDX-FileCopyrightText: 2023 MASH project contributors
-# SPDX-FileCopyrightText: 2023 - 2025 Slavi Pantaleev
-# SPDX-FileCopyrightText: 2025 Suguru Hirahara
-# SPDX-FileCopyrightText: 2025 IUCCA
-#
-# SPDX-License-Identifier: AGPL-3.0-or-later
-
 ---
 
 - name: Ensure Immich paths exist
@@ -62,15 +55,15 @@
       when: "{{ immich_machine_learning_enabled }}"
 
 - name: Ensure Immich container images are pulled via community.docker.docker_image
-  when: devture_systemd_docker_base_container_image_pull_method == 'ansible-module' and item.when
+  when: sysd_docker_image_pull_method == 'ansible-module' and item.when
   community.docker.docker_image:
     name: "{{ item.image }}"
     source: "{{ 'pull' if ansible_version.major > 2 or ansible_version.minor > 7 else omit }}"
     force_source: "{{ item.force_pull if ansible_version.major > 2 or ansible_version.minor >= 8 else omit }}"
     force: "{{ omit if ansible_version.major > 2 or ansible_version.minor >= 8 else item.force_pull }}"
   register: image_pull_result
-  retries: "{{ devture_playbook_help_container_retries_count }}"
-  delay: "{{ devture_playbook_help_container_retries_delay }}"
+  retries: "{{ container_retry }}"
+  delay: "{{ container_retry_delay }}"
   until: image_pull_result is not failed
   with_items:
     - image: "{{ immich_server_container_image }}"
@@ -81,12 +74,12 @@
       when: "{{ immich_machine_learning_enabled }}"
 
 - name: Ensure Immich container images are pulled via command
-  when: devture_systemd_docker_base_container_image_pull_method == 'command' and item.when
+  when: sysd_docker_image_pull_method == 'command' and item.when
   ansible.builtin.command:
-    cmd: "{{ devture_systemd_docker_base_host_command_docker }} pull {{ item.image }}"
+    cmd: "{{ sysd_docker_host_command }} pull {{ item.image }}"
   register: image_pull_result
-  retries: "{{ devture_playbook_help_container_retries_count }}"
-  delay: "{{ devture_playbook_help_container_retries_delay }}"
+  retries: "{{ container_retry }}"
+  delay: "{{ container_retry_delay }}"
   until: image_pull_result is not failed
   changed_when: "'Downloaded newer image' in image_pull_result.stdout"
   with_items:
@@ -96,21 +89,21 @@
       when: "{{ immich_machine_learning_enabled }}"
 
 - name: Ensure Immich container networks are created via community.docker.docker_network
-  when: devture_systemd_docker_base_container_network_creation_method == 'ansible-module'
+  when: sysd_docker_net_creation_method == 'ansible-module'
   community.general.docker_network:
-    enable_ipv6: "{{ devture_systemd_docker_base_ipv6_enabled }}"
+    enable_ipv6: "{{ sysd_docker_ipv6_enabled }}"
     name: "{{ item }}"
     driver: bridge
-    driver_options: "{{ devture_systemd_docker_base_container_networks_driver_options }}"
+    driver_options: "{{ sysd_docker_net_driver_opts }}"
   with_items: "{{ immich_container_networks }}"
 
 - name: Ensure Immich container networks are created via ansible.builtin.command
-  when: devture_systemd_docker_base_container_network_creation_method == 'command'
+  when: sysd_docker_net_creation_method == 'command'
   ansible.builtin.command:
     cmd: >-
-      {{ devture_systemd_docker_base_host_command_docker }} network create
-      {% if devture_systemd_docker_base_ipv6_enabled %}--ipv6{% endif %}
-      {{ devture_systemd_docker_base_container_networks_driver_options_string }}
+      {{ sysd_docker_host_command }} network create
+      {% if sysd_docker_ipv6_enabled %}--ipv6{% endif %}
+      {{ sysd_docker_net_driver_opts_string }}
       {{ item }}
   register: network_creation_result
   changed_when: network_creation_result.rc == 0
@@ -125,8 +118,8 @@
     mode: "0644"
   with_items:
     - src: "{{ role_path }}/templates/server/immich-server.service.j2"
-      dest: "{{ devture_systemd_docker_base_systemd_path }}/{{ immich_server_identifier }}.service"
+      dest: "{{ sysd_docker_service_path }}/{{ immich_server_identifier }}.service"
       when: "{{ immich_server_enabled }}"
     - src: "{{ role_path }}/templates/machine-learning/immich-machine-learning.service.j2"
-      dest: "{{ devture_systemd_docker_base_systemd_path }}/{{ immich_machine_learning_identifier }}.service"
+      dest: "{{ sysd_docker_service_path }}/{{ immich_machine_learning_identifier }}.service"
       when: "{{ immich_machine_learning_enabled }}"
